@@ -1,0 +1,189 @@
+[gd_scene format=3 uid="uid://c417gfr5g6t41"]
+
+[ext_resource type="Script" uid="uid://csslsw42yr24m" path="res://main.gd" id="1_h2yge"]
+[ext_resource type="Texture2D" uid="uid://bdc0xirht77oe" path="res://capri/sprites/v1/capri-neutral.png" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://0e44wvbh3ly2" path="res://capri_sprites.gd" id="2_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://i85kd65bpqr8" path="res://UI_Design/TextBox/CaprisPrison.png" id="2_lquwl"]
+[ext_resource type="Texture2D" uid="uid://7hfacwddb287" path="res://UI_Design/TextBox/capriTextBubble.png" id="4_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://b6kdbh28xghqj" path="res://capri/capri-headpat.png" id="5_5vw27"]
+[ext_resource type="Texture2D" uid="uid://ba8g5xwxvai6g" path="res://UI_Design/TextBox/capriOutputBubble.png" id="5_7mycd"]
+[ext_resource type="Texture2D" uid="uid://bu80ih2ju80qf" path="res://UI_Design/TextBox/Input_Picture_Frame.png" id="7_272bh"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lquwl"]
+
+[node name="Root" type="Node2D" unique_id=563496316]
+script = ExtResource("1_h2yge")
+
+[node name="CaprisPrison" type="Sprite2D" parent="." unique_id=394115858]
+position = Vector2(380, 525)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_lquwl")
+
+[node name="Screen" type="Control" parent="." unique_id=1674315315]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 25.0
+offset_top = 297.0
+offset_right = 734.0
+offset_bottom = 743.0
+mouse_filter = 2
+
+[node name="CapriNeutral" type="Sprite2D" parent="Screen" unique_id=887239163 node_paths=PackedStringArray("console")]
+position = Vector2(362, 197)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("1_ig7tw")
+script = ExtResource("2_0xm2m")
+console = NodePath("../../CaprisPrison")
+face_point = Vector2(0, -250)
+head_radius = 100.0
+
+[node name="Headpat" type="Sprite2D" parent="Screen/CapriNeutral" unique_id=1926317337]
+visible = false
+position = Vector2(-8.3333235, -2.0384789e-05)
+texture = ExtResource("5_5vw27")
+
+[node name="CanvasLayer" type="Node2D" parent="." unique_id=215084055]
+
+[node name="CapriOutputBubble" type="Sprite2D" parent="CanvasLayer" unique_id=1026828061]
+position = Vector2(383, 159)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("5_7mycd")
+
+[node name="Bubble" type="PanelContainer" parent="CanvasLayer/CapriOutputBubble" unique_id=1678597424 groups=["clickable_ui"]]
+custom_minimum_size = Vector2(320, 140)
+offset_left = -996.0
+offset_top = -316.0
+offset_right = -496.0
+offset_bottom = -176.0
+scale = Vector2(4, 4)
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/CapriOutputBubble/Bubble" unique_id=762416929]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="BubbleText" type="Label" parent="CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer" unique_id=45139796]
+custom_minimum_size = Vector2(500, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+autowrap_mode = 3
+
+[node name="InputBubble" type="Sprite2D" parent="CanvasLayer" unique_id=143651711]
+position = Vector2(412, 880.99994)
+scale = Vector2(0.4379961, 0.36068678)
+texture = ExtResource("4_1bvp3")
+
+[node name="Input" type="LineEdit" parent="CanvasLayer/InputBubble" unique_id=1759687580 groups=["clickable_ui"]]
+offset_left = -414.29724
+offset_top = -33.269882
+offset_right = 301.4751
+offset_bottom = 41.58754
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = SubResource("StyleBoxTexture_lquwl")
+placeholder_text = "inputText"
+
+[node name="ResizeHandle" type="ColorRect" parent="CanvasLayer" unique_id=283426240]
+custom_minimum_size = Vector2(18, 18)
+offset_right = 18.0
+offset_bottom = 18.0
+mouse_default_cursor_shape = 12
+color = Color(0, 0, 0, 1)
+
+[node name="Buttons" type="HBoxContainer" parent="CanvasLayer" unique_id=886204386 groups=["clickable_ui"]]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 330.5
+offset_top = 800.0
+offset_right = 749.5
+offset_bottom = 840.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="QuitButton" type="Button" parent="CanvasLayer/Buttons" unique_id=1938178582]
+layout_mode = 2
+focus_mode = 0
+text = "Quit"
+
+[node name="SaveModeButton" type="Button" parent="CanvasLayer/Buttons" unique_id=1815803283]
+layout_mode = 2
+focus_mode = 0
+text = "SaveMode"
+
+[node name="StatsButton" type="Button" parent="CanvasLayer/Buttons" unique_id=1089132299]
+layout_mode = 2
+focus_mode = 0
+text = "Stats"
+
+[node name="Bildaufnahme" type="Button" parent="CanvasLayer/Buttons" unique_id=850405952]
+layout_mode = 2
+focus_mode = 0
+text = "Bildaufnahme"
+
+[node name="DetachButton" type="Button" parent="CanvasLayer/Buttons" unique_id=973501992]
+layout_mode = 2
+focus_mode = 0
+text = "Lösen"
+
+[node name="ResetButton" type="Button" parent="CanvasLayer/Buttons" unique_id=175726964]
+layout_mode = 2
+focus_mode = 0
+text = "Reset"
+
+[node name="StatsLabel" type="Label" parent="CanvasLayer" unique_id=366012682]
+offset_left = 461.0
+offset_top = 665.0
+offset_right = 501.0
+offset_bottom = 688.0
+
+[node name="SavingBar" type="HBoxContainer" parent="CanvasLayer" unique_id=742916216]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="RestoreButton" type="Button" parent="CanvasLayer/SavingBar" unique_id=1691442416]
+layout_mode = 2
+text = "Restore"
+
+[node name="SavingQuitButton" type="Button" parent="CanvasLayer/SavingBar" unique_id=1654571426]
+layout_mode = 2
+text = "Quit"
+
+[node name="PreviewFrame" type="Sprite2D" parent="CanvasLayer" unique_id=35024942 groups=["clickable_ui"]]
+position = Vector2(125.00006, 850)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("7_272bh")
+
+[node name="PreviewImage" type="TextureRect" parent="CanvasLayer/PreviewFrame" unique_id=2084455243]
+offset_left = -295.0
+offset_top = -165.0
+offset_right = 105.0
+offset_bottom = 135.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CancelButton" type="Button" parent="CanvasLayer/PreviewFrame" unique_id=1263346096]
+offset_left = 60.0
+offset_top = -260.0
+offset_right = 78.0
+offset_bottom = -229.0
+scale = Vector2(4, 4)
+focus_mode = 0
+text = "X"
+
+[node name="AffectionButton" type="VBoxContainer" parent="CanvasLayer" unique_id=1665522008 groups=["clickable_ui"]]
+offset_left = 630.0
+offset_top = 850.0
+offset_right = 751.0
+offset_bottom = 947.0
+
+[node name="RelationButton" type="Button" parent="CanvasLayer/AffectionButton" unique_id=2063118703]
+layout_mode = 2
+text = "Beziehung: AN"
+
+[node name="AffinityResetButton" type="Button" parent="CanvasLayer/AffectionButton" unique_id=1695165890]
+layout_mode = 2
+text = "♥ Reset"
+
+[node name="AffinityBar" type="ProgressBar" parent="CanvasLayer/AffectionButton" unique_id=521626220]
+layout_mode = 2
