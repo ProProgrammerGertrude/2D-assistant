@@ -70,14 +70,12 @@ const PET_LINES := [PET_LINES_LOW, PET_LINES_LOW, PET_LINES_MID, PET_LINES_HIGH,
 const PET_ENOUGH_LINES := ["Okay, das reicht jetzt.", "Hey, nicht übertreiben.", "Mach mal Pause."]
 const PET_OVERLOAD_LINES := ["Stopp! Das war zu viel.", "Jetzt reicht's wirklich!", "Hände weg, ich brauch Luft."]
 
-const TIMER_FILE := "user://timers.cfg"
-
 @onready var input: LineEdit = $CanvasLayer/InputBubble/Input
 @onready var bubble: PanelContainer = $CanvasLayer/CapriOutputBubble/Bubble
 @onready var scroll: ScrollContainer = $CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer
 @onready var bubble_text: Label = $CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer/BubbleText
 @onready var handle: Control = $CanvasLayer/ResizeHandle
-@onready var sprite: Sprite2D = $Screen/CapriNeutral
+@onready var sprite: Sprite2D = $Screen/CapriSprite
 @onready var console: Sprite2D = $CaprisPrison
 @onready var reset_button: Button = $CanvasLayer/Buttons/ResetButton
 @onready var detach_button: Button = $CanvasLayer/Buttons/DetachButton
@@ -98,10 +96,12 @@ const TIMER_FILE := "user://timers.cfg"
 
 @export var timer_wakes_from_saving := true   # true: Sparmodus verlassen, wenn ein Timer klingelt
 
-var reminders: Array = []          # [{"end": Unix-Sekunden, "text": "..."}]
+var queued_text := ""
+
 var pending_reminders: Array = []  # im Sparmodus aufgelaufene Erinnerungen
-var reminder_timer: Timer
 var restore_text := ""
+var reminders: Reminders
+
 
 var pet_fatigue := 0.0
 var pet_fatigue_stamp := 0
@@ -186,45 +186,55 @@ func _ready():
 	pet_fatigue_stamp = Time.get_ticks_msec()
 	chat_budget_stamp = Time.get_ticks_msec()
 	sprite.got_drowsy.connect(_on_got_drowsy)
-	reminder_timer = Timer.new()
-	reminder_timer.wait_time = 1.0
-	reminder_timer.timeout.connect(_check_reminders)
-	add_child(reminder_timer)
-	_load_timers()
+	reminders = Reminders.new()
+	reminders.fired.connect(_on_reminder_fired)
+	add_child(reminders)
 # ---------- Chat ----------
 
 func _on_submitted(text: String):
 	text = text.strip_edges()
 	if text.is_empty() and not pending_image_b64.is_empty():
 		text = DEFAULT_LOOK_PROMPT
-	if text.is_empty() or waiting:
+	if text.is_empty():
 		return
 	input.clear()
+	await _process_message(text)
+
+func _process_message(text: String):
 	if text.begins_with("/key "):
 		_save_key(text.substr(5).strip_edges())
 		await _show_reply("Key saved. You can start chatting.")
 		return
-	var key := _get_api_key()
-	if key.is_empty():
-		await _show_reply("No API key found. Type /key YOUR_KEY once, or set the GEMINI_API_KEY environment variable.")
-		return
 	if text.begins_with("/timer"):
-		await _handle_timer_command(text)
+		await _show_reply(reminders.handle_command(text), AUTO_HIDE_SECONDS)
 		return
 	if text.begins_with("/clear"):
 		bubble.hide()
 		handle.hide()
 		sprite._update_passthrough()
 		return
+	if waiting:                         # Antwort läuft noch: merken, danach senden
+		queued_text = text
+		return
+	var key := _get_api_key()
+	if key.is_empty():
+		await _show_reply("No API key found. Type /key YOUR_KEY once, or set the GEMINI_API_KEY environment variable.")
+		return
 	history.append({"role": "user", "parts": [{"text": text}]})
 	sprite.register_activity(true)
 	last_bond_activity = Time.get_ticks_msec()
 	waiting = true
-	input.editable = false
 	await _show_reply("...")
 	model_index = 0
 	current_key = key
 	_send_request()
+
+func _flush_queue():
+	if queued_text == "" or waiting:
+		return
+	var q := queued_text
+	queued_text = ""
+	_process_message(q)
 
 func _send_request():
 	var url := "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODELS[model_index]
@@ -232,7 +242,7 @@ func _send_request():
 	if not pending_image_b64.is_empty():
 		contents[-1]["parts"].append({"inline_data": {"mime_type": "image/jpeg", "data": pending_image_b64}})
 	var body := {
-		"system_instruction": {"parts": [{"text": SYSTEM_PROMPT + _relationship_prompt() + _timer_prompt()}]},
+		"system_instruction": {"parts": [{"text": SYSTEM_PROMPT + _relationship_prompt() + reminders.prompt()}]},
 		"contents": contents,
 	}
 	var headers := ["Content-Type: application/json", "x-goog-api-key: " + current_key]
@@ -273,21 +283,18 @@ func _on_request_completed(result: int, code: int, _headers: PackedStringArray, 
 	_trim_history()
 	waiting = false
 	input.editable = true
-	input.grab_focus()
 	var bond_info := _extract_bond(reply)
-	var timer_info := _extract_timer(bond_info["text"])
-	var cmd_info := _extract_timer_commands(timer_info["text"])
-	var parsed := _split_mood(cmd_info["text"])
+	var tag_info := reminders.process_ai_text(bond_info["text"])
+	var parsed := _split_mood(tag_info["text"])
 	if not parsed["moods"].is_empty():
 		sprite.set_mood(parsed["moods"])
 	_apply_chat_bond(bond_info["bond"])
-	if timer_info["minutes"] > 0.0:
-		_add_reminder(timer_info["minutes"] * 60.0, timer_info["label"])
 	var shown := _format_math(parsed["text"])
-	if cmd_info["extra"] != "":
-		shown += "\n\n" + cmd_info["extra"]
+	if tag_info["extra"] != "":
+		shown += "\n\n" + tag_info["extra"]
 	sprite.talk(clampf(shown.length() * 0.045, 0.8, 6.0))
 	await _show_reply(shown)
+	_flush_queue()
 
 func _finish_error(message: String):
 	# Remove the unanswered user message so the history stays consistent
@@ -295,8 +302,17 @@ func _finish_error(message: String):
 		history.pop_back()
 	waiting = false
 	input.editable = true
-	input.grab_focus()
 	_show_reply(message)
+	_flush_queue()
+
+func _input(event):
+	if not input.has_focus():
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if not input.get_global_rect().has_point(event.position):
+			input.release_focus()
+	elif event.is_action_pressed("ui_cancel"):
+		input.release_focus()
 
 func _extract_text(data) -> String:
 	if not (data is Dictionary) or not data.has("candidates") or data["candidates"].is_empty():
@@ -853,141 +869,7 @@ func _apply_chat_bond(n: int):
 		chat_budget -= amount
 	_add_affinity(amount)
 
-
-# ---------- Timer ----------
-
-func _parse_duration(s: String) -> float:
-	var m := RegEx.create_from_string("^(\\d+(?:[.,]\\d+)?)([smh]?)$").search(s.to_lower())
-	if m == null:
-		return -1.0
-	var value := m.get_string(1).replace(",", ".").to_float()
-	match m.get_string(2):
-		"s":
-			return value
-		"h":
-			return value * 3600.0
-		_:
-			return value * 60.0
-
-func _handle_timer_command(text: String):
-	var parts := text.split(" ", false, 2)      # "/timer", "stop", "Pizza holen"
-	if parts[0] == "/timers":
-		await _show_reply(_timer_list_text(), AUTO_HIDE_SECONDS)
-		return
-	if parts.size() < 2:
-		await _show_reply("Benutzung: /timer 25 Pizza (auch 30s, 1.5h), /timers, /timer stop [Nr | alle | 25m | Text]", AUTO_HIDE_SECONDS)
-		return
-	if parts[1] in ["stop", "del", "delete", "lösche", "loesche"]:
-		var selector := parts[2] if parts.size() > 2 else ""
-		await _show_reply(_delete_timers(selector), AUTO_HIDE_SECONDS)
-		return
-	var seconds := _parse_duration(parts[1])
-	if seconds <= 0.0:
-		await _show_reply("Die Zeit verstehe ich nicht. Beispiel: /timer 25 Pizza", AUTO_HIDE_SECONDS)
-		return
-	var label := parts[2] if parts.size() > 2 else ""
-	_add_reminder(seconds, label)
-	await _show_reply("Okay, Timer läuft: %s %s" % [parts[1], label], AUTO_HIDE_SECONDS)
-
-func _fmt_left(left: float) -> String:
-	var s := int(left)
-	if s >= 3600:
-		return "%d:%02d:%02d" % [s / 3600, (s % 3600) / 60, s % 60]
-	return "%d:%02d" % [s / 60, s % 60]
-
-func _timer_line(i: int) -> String:
-	var r: Dictionary = reminders[i]
-	var left := maxf(0.0, float(r["end"]) - Time.get_unix_time_from_system())
-	var label := str(r["text"]) if str(r["text"]) != "" else "(ohne Text)"
-	return "%d) %s  %s" % [i + 1, _fmt_left(left), label]
-
-func _timer_list_text() -> String:
-	if reminders.is_empty():
-		return "Keine Timer aktiv."
-	var lines: Array = []
-	for i in reminders.size():
-		lines.append(_timer_line(i))
-	return "\n".join(lines)
-
-# Gibt die (0-basierten) Positionen der Timer zurück, auf die der Selektor passt
-func _find_timers(selector: String) -> Array:
-	var s := selector.strip_edges().to_lower()
-	var result: Array = []
-	if reminders.is_empty():
-		return result
-	if s == "" or s == "last" or s == "letzter" or s == "letzten":
-		return [reminders.size() - 1]
-	if s == "all" or s == "alle":
-		for i in reminders.size():
-			result.append(i)
-		return result
-	if s.is_valid_int():                       # reine Zahl = Nummer aus der Liste
-		var idx := s.to_int() - 1
-		if idx >= 0 and idx < reminders.size():
-			result.append(idx)
-		return result
-	var secs := _parse_duration(s)             # z. B. 25m, 30s, 1.5h
-	if secs > 0.0:
-		for i in reminders.size():
-			if absf(float(reminders[i].get("secs", -1.0)) - secs) < 1.0:
-				result.append(i)
-		if not result.is_empty():
-			return result
-	for i in reminders.size():                 # sonst: Stichwort im Text
-		if str(reminders[i]["text"]).to_lower().find(s) != -1:
-			result.append(i)
-	return result
-
-# Löscht Timer nach Selektor und gibt einen Ergebnistext zurück
-func _delete_timers(selector: String) -> String:
-	if reminders.is_empty():
-		return "Es läuft kein Timer."
-	var found := _find_timers(selector)
-	if found.is_empty():
-		return "Dazu habe ich keinen Timer gefunden.\n" + _timer_list_text()
-	var s := selector.strip_edges().to_lower()
-	if found.size() > 1 and not (s == "all" or s == "alle"):
-		var lines: Array = []
-		for i in found:
-			lines.append(_timer_line(i))
-		return "Mehrere passen, nenn mir die Nummer (/timer stop <Nr>):\n" + "\n".join(lines)
-	found.sort()
-	found.reverse()                            # von hinten löschen, damit die Positionen stimmen
-	var names: Array = []
-	for i in found:
-		var label := str(reminders[i]["text"])
-		names.append(label if label != "" else "Timer %d" % (i + 1))
-		reminders.remove_at(i)
-	_save_timers()
-	if reminders.is_empty():
-		reminder_timer.stop()
-	return "Gelöscht: " + ", ".join(names)
-
-func _add_reminder(seconds: float, label: String):
-	reminders.append({"end": Time.get_unix_time_from_system() + seconds, "text": label, "secs": seconds})
-	_save_timers()
-	reminder_timer.start()
-
-func _check_reminders():
-	if reminders.is_empty():
-		reminder_timer.stop()
-		return
-	var now := Time.get_unix_time_from_system()
-	var due: Array = []
-	for r in reminders:
-		if float(r["end"]) <= now:
-			due.append(r)
-	if due.is_empty():
-		return
-	for r in due:
-		reminders.erase(r)
-	_save_timers()
-	if reminders.is_empty():
-		reminder_timer.stop()
-	for r in due:
-		await _fire_reminder(str(r["text"]))
-
-func _fire_reminder(text: String):
+func _on_reminder_fired(text: String):
 	var msg := "⏰ " + (text if text != "" else "Dein Timer ist abgelaufen!")
 	if saving:
 		if timer_wakes_from_saving:
@@ -1003,46 +885,3 @@ func _fire_reminder(text: String):
 	sprite.set_mood(PackedStringArray(["excited"]))
 	DisplayServer.window_request_attention()
 	await _show_reply(msg, AUTO_HIDE_SECONDS)
-
-func _save_timers():
-	var cfg := ConfigFile.new()
-	cfg.set_value("timers", "list", reminders)
-	cfg.save(TIMER_FILE)
-
-func _load_timers():
-	var cfg := ConfigFile.new()
-	if cfg.load(TIMER_FILE) == OK:
-		reminders = cfg.get_value("timers", "list", [])
-	if not reminders.is_empty():
-		reminder_timer.start()
-# {timer_del:AUSWAHL} und {timers} aus der Antwort holen und ausführen
-func _extract_timer_commands(text: String) -> Dictionary:
-	var del_re := RegEx.create_from_string("\\{\\s*timer_del\\s*(?::\\s*([^}]*))?\\}")
-	var list_re := RegEx.create_from_string("\\{\\s*timers\\s*\\}")
-	var results: Array = []
-	for m in del_re.search_all(text):
-		results.append(_delete_timers(m.get_string(1)))
-	if list_re.search(text) != null:
-		results.append(_timer_list_text())
-	text = list_re.sub(del_re.sub(text, "", true), "", true).strip_edges()
-	return {"text": text, "extra": "\n".join(results)}
-	
-# Timer-Tag der KI: {timer:25|Pizza holen}
-func _extract_timer(text: String) -> Dictionary:
-	var re := RegEx.create_from_string("\\{\\s*timer\\s*:\\s*([\\d.,]+)\\s*(?:\\|([^}]*))?\\}")
-	var m := re.search(text)
-	if m == null:
-		return {"minutes": 0.0, "label": "", "text": text}
-	return {
-		"minutes": minf(m.get_string(1).replace(",", ".").to_float(), 1440.0),
-		"label": m.get_string(2).strip_edges(),
-		"text": re.sub(text, "", true).strip_edges(),
-	}
-
-func _timer_prompt() -> String:
-	return (" Wenn der Nutzer dich bittet, ihn nach einer Zeit zu erinnern oder einen Timer zu stellen, schreibe zusätzlich {timer:MINUTEN|Erinnerungstext},"
-		+ " z. B. {timer:25|Pizza aus dem Ofen holen}, und bestätige es kurz."
-		+ " Du siehst die laufenden Timer nicht selbst. Fragt der Nutzer, welche Timer laufen, schreibe {timers}: die Liste wird automatisch angehängt, du kommentierst nur kurz."
-		+ " Will der Nutzer einen Timer löschen, schreibe {timer_del:AUSWAHL}. AUSWAHL ist leer für den zuletzt erstellten Timer, 'alle' für alle,"
-		+ " eine Nummer aus der Liste, eine Dauer mit Einheit (z. B. 25m) oder ein Stichwort aus dem Erinnerungstext."
-		+ " Behaupte nicht selbst, dass etwas gelöscht wurde: das Ergebnis wird automatisch angehängt. Verwende diese Tags sonst nie.")

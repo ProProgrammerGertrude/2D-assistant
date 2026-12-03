@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7hfacwddb287"
-path="res://.godot/imported/capriTextBubble.png-db5d334ff2389e8858c6d7c6b829b271.ctex"
+path="res://.godot/imported/capriTextBubble.png-1b093729196296a6a5846c49cc6415dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI_Design/TextBox/capriTextBubble.png"
-dest_files=["res://.godot/imported/capriTextBubble.png-db5d334ff2389e8858c6d7c6b829b271.ctex"]
+source_file="res://ui/capriTextBubble.png"
+dest_files=["res://.godot/imported/capriTextBubble.png-1b093729196296a6a5846c49cc6415dd.ctex"]
 
 [params]
 

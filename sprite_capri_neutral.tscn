@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://dkqke0wdvt6pl"]
-
-[ext_resource type="Texture2D" uid="uid://bdc0xirht77oe" path="res://capri/sprites/v1/capri-neutral.png" id="1_0v4ub"]
-
-[node name="Node2D" type="Node2D" unique_id=464990484]
-
-[node name="CapriNeutral" type="Sprite2D" parent="." unique_id=1310983553]
-position = Vector2(899, 675)
-texture = ExtResource("1_0v4ub")

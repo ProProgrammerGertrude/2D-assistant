@@ -1,23 +1,23 @@
 [gd_scene format=3 uid="uid://c417gfr5g6t41"]
 
-[ext_resource type="Script" uid="uid://csslsw42yr24m" path="res://main.gd" id="1_h2yge"]
-[ext_resource type="Texture2D" uid="uid://bdc0xirht77oe" path="res://capri/sprites/v1/capri-neutral.png" id="1_ig7tw"]
-[ext_resource type="Script" uid="uid://0e44wvbh3ly2" path="res://capri_sprites.gd" id="2_0xm2m"]
-[ext_resource type="Texture2D" uid="uid://i85kd65bpqr8" path="res://UI_Design/TextBox/CaprisPrison.png" id="2_lquwl"]
-[ext_resource type="Texture2D" uid="uid://7hfacwddb287" path="res://UI_Design/TextBox/capriTextBubble.png" id="4_1bvp3"]
-[ext_resource type="Texture2D" uid="uid://b6kdbh28xghqj" path="res://capri/capri-headpat.png" id="5_5vw27"]
-[ext_resource type="Texture2D" uid="uid://ba8g5xwxvai6g" path="res://UI_Design/TextBox/capriOutputBubble.png" id="5_7mycd"]
-[ext_resource type="Texture2D" uid="uid://bu80ih2ju80qf" path="res://UI_Design/TextBox/Input_Picture_Frame.png" id="7_272bh"]
+[ext_resource type="Script" uid="uid://csslsw42yr24m" path="res://scripts/main.gd" id="1_tipki"]
+[ext_resource type="Texture2D" uid="uid://i85kd65bpqr8" path="res://ui/CaprisPrison.png" id="2_85g3d"]
+[ext_resource type="Texture2D" uid="uid://bdc0xirht77oe" path="res://capri/sprites/v1/capri-neutral.png" id="3_choun"]
+[ext_resource type="Script" uid="uid://0e44wvbh3ly2" path="res://scripts/capri_sprites.gd" id="4_ya4ey"]
+[ext_resource type="Texture2D" uid="uid://b6kdbh28xghqj" path="res://capri/capri-headpat.png" id="5_eb6dy"]
+[ext_resource type="Texture2D" uid="uid://ba8g5xwxvai6g" path="res://ui/capriOutputBubble.png" id="6_trceg"]
+[ext_resource type="Texture2D" uid="uid://7hfacwddb287" path="res://ui/capriTextBubble.png" id="7_a8y0u"]
+[ext_resource type="Texture2D" uid="uid://bu80ih2ju80qf" path="res://ui/Input_Picture_Frame.png" id="8_jkv2x"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lquwl"]
 
 [node name="Root" type="Node2D" unique_id=563496316]
-script = ExtResource("1_h2yge")
+script = ExtResource("1_tipki")
 
 [node name="CaprisPrison" type="Sprite2D" parent="." unique_id=394115858]
 position = Vector2(380, 525)
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_lquwl")
+texture = ExtResource("2_85g3d")
 
 [node name="Screen" type="Control" parent="." unique_id=1674315315]
 clip_contents = true
@@ -29,26 +29,26 @@ offset_right = 734.0
 offset_bottom = 743.0
 mouse_filter = 2
 
-[node name="CapriNeutral" type="Sprite2D" parent="Screen" unique_id=887239163 node_paths=PackedStringArray("console")]
+[node name="CapriSprite" type="Sprite2D" parent="Screen" unique_id=887239163 node_paths=PackedStringArray("console")]
 position = Vector2(362, 197)
 scale = Vector2(0.6, 0.6)
-texture = ExtResource("1_ig7tw")
-script = ExtResource("2_0xm2m")
+texture = ExtResource("3_choun")
+script = ExtResource("4_ya4ey")
 console = NodePath("../../CaprisPrison")
 face_point = Vector2(0, -250)
 head_radius = 100.0
 
-[node name="Headpat" type="Sprite2D" parent="Screen/CapriNeutral" unique_id=1926317337]
+[node name="Headpat" type="Sprite2D" parent="Screen/CapriSprite" unique_id=1926317337]
 visible = false
 position = Vector2(-8.3333235, -2.0384789e-05)
-texture = ExtResource("5_5vw27")
+texture = ExtResource("5_eb6dy")
 
 [node name="CanvasLayer" type="Node2D" parent="." unique_id=215084055]
 
 [node name="CapriOutputBubble" type="Sprite2D" parent="CanvasLayer" unique_id=1026828061]
 position = Vector2(383, 159)
 scale = Vector2(0.25, 0.25)
-texture = ExtResource("5_7mycd")
+texture = ExtResource("6_trceg")
 
 [node name="Bubble" type="PanelContainer" parent="CanvasLayer/CapriOutputBubble" unique_id=1678597424 groups=["clickable_ui"]]
 custom_minimum_size = Vector2(320, 140)
@@ -71,7 +71,7 @@ autowrap_mode = 3
 [node name="InputBubble" type="Sprite2D" parent="CanvasLayer" unique_id=143651711]
 position = Vector2(412, 880.99994)
 scale = Vector2(0.4379961, 0.36068678)
-texture = ExtResource("4_1bvp3")
+texture = ExtResource("7_a8y0u")
 
 [node name="Input" type="LineEdit" parent="CanvasLayer/InputBubble" unique_id=1759687580 groups=["clickable_ui"]]
 offset_left = -414.29724
@@ -81,6 +81,7 @@ offset_bottom = 41.58754
 theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxTexture_lquwl")
 placeholder_text = "inputText"
+keep_editing_on_text_submit = true
 
 [node name="ResizeHandle" type="ColorRect" parent="CanvasLayer" unique_id=283426240]
 custom_minimum_size = Vector2(18, 18)
@@ -151,7 +152,7 @@ text = "Quit"
 [node name="PreviewFrame" type="Sprite2D" parent="CanvasLayer" unique_id=35024942 groups=["clickable_ui"]]
 position = Vector2(125.00006, 850)
 scale = Vector2(0.2, 0.2)
-texture = ExtResource("7_272bh")
+texture = ExtResource("8_jkv2x")
 
 [node name="PreviewImage" type="TextureRect" parent="CanvasLayer/PreviewFrame" unique_id=2084455243]
 offset_left = -295.0

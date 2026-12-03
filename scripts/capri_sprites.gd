@@ -112,12 +112,17 @@ func _ready():
 	_rebuild_pool()
 	_next_sprite()
 	timer = Timer.new()
-	# ... dein Timer-Code bleibt wie er ist ...
+	timer.wait_time = interval_seconds
+	timer.autostart = true
+	timer.timeout.connect(_next_sprite)
+	add_child(timer)
 	life_timer = Timer.new()
 	life_timer.one_shot = true
 	life_timer.timeout.connect(_life_tick)
 	add_child(life_timer)
 	life_timer.start(3.0)
+	await get_tree().process_frame
+	_update_passthrough()
 
 func _unhandled_input(event):
 	if saving:
@@ -511,19 +516,25 @@ func _update_passthrough():
 			sprite_window.mouse_passthrough_polygon = Geometry2D.convex_hull(sprite_points)
 			
 func enter_saving():
-	# ... bisheriger Code ...
-	mood_textures.clear()
-	combo_textures.clear()
-	micro_textures.clear()
-	current_pool = []
-	base_texture = null
+	saving = true
+	dragging = false
+	if timer:
+		timer.stop()
 	if life_timer:
 		life_timer.stop()
 	if petting:
 		_stop_petting()
 	sleeping = false
-	sleep_pose = null 
 	drowsy = false
+	texture = null
+	textures.clear()
+	hull_cache.clear()
+	mood_textures.clear()
+	combo_textures.clear()
+	micro_textures.clear()
+	current_pool = []
+	base_texture = null
+	sleep_pose = null
 	
 
 func exit_saving():

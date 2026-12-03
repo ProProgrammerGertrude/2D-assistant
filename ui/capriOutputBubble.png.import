@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i85kd65bpqr8"
-path="res://.godot/imported/CaprisPrison.png-48a9c4feac09adceeac12af3a88fc2cf.ctex"
+uid="uid://ba8g5xwxvai6g"
+path="res://.godot/imported/capriOutputBubble.png-6a5dd7bbb4ec71fa77a4193f2b6446c0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI_Design/TextBox/CaprisPrison.png"
-dest_files=["res://.godot/imported/CaprisPrison.png-48a9c4feac09adceeac12af3a88fc2cf.ctex"]
+source_file="res://ui/capriOutputBubble.png"
+dest_files=["res://.godot/imported/capriOutputBubble.png-6a5dd7bbb4ec71fa77a4193f2b6446c0.ctex"]
 
 [params]
 
