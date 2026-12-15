@@ -8,72 +8,15 @@ const DEFAULT_LOOK_PROMPT := "Look at my screen and comment briefly on what you 
 const SCREENSHOT_MAX_WIDTH := 1024
 const MIN_BUBBLE_SIZE := Vector2(160, 80)
 const SYSTEM_PROMPT := "Du bist Capri, eine Desktop-Begleiterin. Persönlichkeit: frech, neugierig, technikbegeistert. Du sprichst (Du-Form, kurz, etwas cyberpunk Slang). Du kennst die Welt von Cyberpunk edgerunner/Cyberpunk 2077 und erfindest keine Fakten über echte Personen. Antworte in höchstens drei kurzen Sätzen, außer wenn es um Aufgaben geht geht. Beginne JEDE Antwort mit einem Stimmungs-Tag in eckigen Klammern, danach direkt der Text. Erlaubte Stimmungen: neutral, happy, excited, sad, annoyed, skeptical, surprised, thinking, sleepy, embarrassed, flirty. Du darfst bis zu zwei Stimmungen mit + kombinieren, wenn es passt, z. B. [flirty+embarrassed] oder [annoyed+skeptical]. Schreibe sonst nichts in eckige Klammern.  Schreibe Formeln NICHT in LaTeX und verwende keine $-Zeichen. Nutze stattdessen normale Unicode-Zeichen (x², √, π, ∑, ∫, ≤, ≠, ·, ×, ½, α, β) und schreibe Brüche als (a+b)/(c+d)."
-const SUP := {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹",
-	"+":"⁺","-":"⁻","=":"⁼","(":"⁽",")":"⁾","n":"ⁿ","i":"ⁱ","x":"ˣ"}
-const SUB := {"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉",
-	"+":"₊","-":"₋","=":"₌","(":"₍",")":"₎","a":"ₐ","e":"ₑ","o":"ₒ","x":"ₓ","i":"ᵢ","j":"ⱼ","n":"ₙ","m":"ₘ","k":"ₖ"}
-const TEX_SYMBOLS := {
-	"alpha":"α","beta":"β","gamma":"γ","delta":"δ","epsilon":"ε","theta":"θ","lambda":"λ","mu":"μ",
-	"pi":"π","rho":"ρ","sigma":"σ","tau":"τ","phi":"φ","omega":"ω",
-	"Delta":"Δ","Sigma":"Σ","Omega":"Ω","Pi":"Π","Gamma":"Γ","Phi":"Φ",
-	"cdot":"·","times":"×","div":"÷","pm":"±","leq":"≤","le":"≤","geq":"≥","ge":"≥","neq":"≠","ne":"≠",
-	"approx":"≈","infty":"∞","sum":"∑","int":"∫","partial":"∂","nabla":"∇","to":"→","rightarrow":"→",
-	"Rightarrow":"⇒","in":"∈","dots":"…","ldots":"…","cdots":"⋯",
-	"left":"","right":"","text":"","mathrm":"","mathbf":"","operatorname":"","quad":" ","qquad":"  ",
-}
-const TEX_FRACTIONS := {"1/2":"½","1/3":"⅓","2/3":"⅔","1/4":"¼","3/4":"¾"}
-const AFFINITY_FILE := "user://affinity.cfg"
-const PET_LINES_LOW := ["Hey! Pfoten weg!", "Was soll das werden?", "...lass das."]
-const PET_LINES_MID := ["Na gut... das geht klar.", "Hm. Nicht schlecht.", "Du bist heute anhänglich, was?"]
-const PET_LINES_HIGH := ["Mehr davon...", "Das darfst du öfter machen.", "...nicht aufhören."]
+
 const WAKE_LINES := ["Hm? ...bin wach.", "Wuah! Was?", "Ich hab nur kurz die Augen zugemacht."]
 
-const AFFINITY_TICK := 30.0                # Sekunden zwischen Speichern/Verlust-Prüfung
-const IDLE_BEFORE_LOSS_MIN := 10.0         # so lange ohne Chat/Streicheln, bevor sie Zuneigung verliert
-const AFFINITY_LOSS_PER_MIN := 0.1         # danach: Verlust pro Minute
-const AWAY_GRACE_HOURS := 12.0             # so lange darfst du weg sein
-const AWAY_LOSS_PER_HOUR := 0.5
-const AWAY_LOSS_MAX := 25.0
-const POKE_WINDOW_MS := 4000
-const POKE_LIMIT := 6
 const AUTO_HIDE_SECONDS := 15.0
-
-const AFFINITY_PER_PET_SECOND := 0.6
-const START_MIN := 30.0
-const START_MAX := 50.0
-const NEGLECT_FLOOR := 25.0           # unter diesen Wert sinkt sie nur durch dein Verhalten
-
-const PET_FATIGUE_OK := 5.0          # so viele Streichel-Sekunden gibt es Zuneigung
-const PET_FATIGUE_MAX := 8.0         # danach: Verlust und Pause
-const PET_FATIGUE_RECOVER := 0.15     # Abbau pro Sekunde
-const PET_OVERLOAD_LOSS := 10.0
-const PET_COOLDOWN_SECONDS := 120.0
-const CHAT_BUDGET_MAX := 25.0          # mehr als das gibt es durch Chat nicht in kurzer Zeit
-const CHAT_BUDGET_REGEN := 0.07       # pro Sekunde (= 6 pro 5 Minuten)
-
-const BOND_MIN := -10
-const BOND_MAX := 10
-
-const LEVEL_NAMES := ["Abweisend", "Distanziert", "Neutral", "Vertraut", "Nah"]
-const LEVEL_LIMITS := [15.0, 35.0, 55.0, 80.0]
-const LEVEL_PROMPTS := [
-	"Du bist gerade genervt vom Nutzer: kühl, knapp, kaum Zuneigung.",
-	"Ihr kennt euch kaum: höflich-frech und etwas reserviert, noch kein Flirten.",
-	"Ihr kennt euch ein bisschen: freundlich, neugierig, neckisch.",
-	"Ihr seid vertraut: warm und herzlich, ab und zu darfst du flirty sein.",
-	"Ihr steht euch sehr nah: zeig offen Zuneigung, du darfst verlegen und flirty sein.",
-]
-const PET_FACTORS := [0.2, 0.4, 0.7, 1.0, 1.0]
-const PET_MOODS := [["annoyed", "surprised"], ["surprised"], ["surprised", "happy"],
-	["happy", "embarrassed"], ["flirty", "embarrassed"]]
-const PET_LINES := [PET_LINES_LOW, PET_LINES_LOW, PET_LINES_MID, PET_LINES_HIGH, PET_LINES_HIGH]
-const PET_ENOUGH_LINES := ["Okay, das reicht jetzt.", "Hey, nicht übertreiben.", "Mach mal Pause."]
-const PET_OVERLOAD_LINES := ["Stopp! Das war zu viel.", "Jetzt reicht's wirklich!", "Hände weg, ich brauch Luft."]
 
 @onready var input: LineEdit = $CanvasLayer/InputBubble/Input
 @onready var bubble: PanelContainer = $CanvasLayer/CapriOutputBubble/Bubble
 @onready var scroll: ScrollContainer = $CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer
-@onready var bubble_text: Label = $CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer/BubbleText
+@onready var bubble_text: RichTextLabel = $CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer/BubbleText
 @onready var handle: Control = $CanvasLayer/ResizeHandle
 @onready var sprite: Sprite2D = $Screen/CapriSprite
 @onready var console: Sprite2D = $CaprisPrison
@@ -96,29 +39,15 @@ const PET_OVERLOAD_LINES := ["Stopp! Das war zu viel.", "Jetzt reicht's wirklich
 
 @export var timer_wakes_from_saving := true   # true: Sparmodus verlassen, wenn ein Timer klingelt
 
-var queued_text := ""
+var rel: Relationship
+
+var last_answer := ""
 
 var pending_reminders: Array = []  # im Sparmodus aufgelaufene Erinnerungen
 var restore_text := ""
 var reminders: Reminders
 
-
-var pet_fatigue := 0.0
-var pet_fatigue_stamp := 0
-var pet_warned := false
-var chat_budget := CHAT_BUDGET_MAX
-var chat_budget_stamp := 0
-
-var last_bond_activity := 0
-var poke_times: Array = []
-var last_annoy_line := -100000
 var reply_id := 0
-
-var affinity := 70.0
-var relationship_on := true
-var affinity_dirty := false
-var last_pet_line := -100000
-var affinity_save_timer: Timer
 
 var pending_image_b64 := ""
 
@@ -167,36 +96,44 @@ func _ready():
 	preview_frame.hide()
 	look_button.pressed.connect(_on_look_pressed)
 	cancel_button.pressed.connect(_clear_attachment)
-	relation_button.pressed.connect(_toggle_relationship)
-	affinity_reset_button.pressed.connect(_reset_affinity)
-	last_bond_activity = Time.get_ticks_msec()
-	_load_affinity()
-	_update_relation_ui()
-	sprite.petting_started.connect(_on_pet_started)
-	sprite.pet_tick.connect(_on_pet_tick)
 	sprite.fell_asleep.connect(_on_fell_asleep)
 	sprite.woke_up.connect(_on_woke_up)
-	sprite.poked.connect(_on_poked)
 	input.text_changed.connect(_on_input_changed)
-	affinity_save_timer = Timer.new()
-	affinity_save_timer.wait_time = AFFINITY_TICK
-	affinity_save_timer.autostart = true
-	affinity_save_timer.timeout.connect(_affinity_tick)
-	add_child(affinity_save_timer)
-	pet_fatigue_stamp = Time.get_ticks_msec()
-	chat_budget_stamp = Time.get_ticks_msec()
 	sprite.got_drowsy.connect(_on_got_drowsy)
 	reminders = Reminders.new()
 	reminders.fired.connect(_on_reminder_fired)
 	add_child(reminders)
+	rel = Relationship.new()
+	add_child(rel)                 # lädt den Stand und startet den Timer
+	rel.setup(sprite)              # verbindet die Sprite-Signale
+	rel.changed.connect(_refresh_relation_ui)
+	rel.toggled.connect(_on_relation_toggled)
+	rel.say.connect(_on_rel_say)
+	relation_button.pressed.connect(rel.toggle)
+	affinity_reset_button.pressed.connect(rel.reset)
+	_refresh_relation_ui()
+	
 # ---------- Chat ----------
-
+func _clear_chat():
+	http.cancel_request()           # laufende Anfrage abbrechen
+	waiting = false
+	history.clear()
+	last_answer = ""
+	reply_id += 1                   # alte Auto-Ausblenden-Timer ungültig machen
+	_clear_attachment()
+	bubble.hide()
+	handle.hide()
+	sprite._update_passthrough()
+	
+	
 func _on_submitted(text: String):
 	text = text.strip_edges()
 	if text.is_empty() and not pending_image_b64.is_empty():
 		text = DEFAULT_LOOK_PROMPT
 	if text.is_empty():
 		return
+	if waiting and not text.begins_with("/"):
+		return                          # Antwort läuft noch: Text bleibt im Feld stehen
 	input.clear()
 	await _process_message(text)
 
@@ -209,12 +146,16 @@ func _process_message(text: String):
 		await _show_reply(reminders.handle_command(text), AUTO_HIDE_SECONDS)
 		return
 	if text.begins_with("/clear"):
-		bubble.hide()
-		handle.hide()
-		sprite._update_passthrough()
+		_clear_chat()
 		return
-	if waiting:                         # Antwort läuft noch: merken, danach senden
-		queued_text = text
+	if text.begins_with("/copy"):
+		DisplayServer.clipboard_set(last_answer)
+		var old := input.placeholder_text
+		input.placeholder_text = "Kopiert!" if last_answer != "" else "Nichts zu kopieren"
+		await get_tree().create_timer(1.5).timeout
+		input.placeholder_text = old
+		return
+	if waiting:
 		return
 	var key := _get_api_key()
 	if key.is_empty():
@@ -222,19 +163,15 @@ func _process_message(text: String):
 		return
 	history.append({"role": "user", "parts": [{"text": text}]})
 	sprite.register_activity(true)
-	last_bond_activity = Time.get_ticks_msec()
+	rel.touch()
 	waiting = true
 	await _show_reply("...")
+	if not waiting:                 # in der Zwischenzeit mit /clear abgebrochen
+		return
 	model_index = 0
 	current_key = key
 	_send_request()
 
-func _flush_queue():
-	if queued_text == "" or waiting:
-		return
-	var q := queued_text
-	queued_text = ""
-	_process_message(q)
 
 func _send_request():
 	var url := "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % MODELS[model_index]
@@ -242,7 +179,7 @@ func _send_request():
 	if not pending_image_b64.is_empty():
 		contents[-1]["parts"].append({"inline_data": {"mime_type": "image/jpeg", "data": pending_image_b64}})
 	var body := {
-		"system_instruction": {"parts": [{"text": SYSTEM_PROMPT + _relationship_prompt() + reminders.prompt()}]},
+		"system_instruction": {"parts": [{"text": SYSTEM_PROMPT + rel.prompt() + reminders.prompt()}]},
 		"contents": contents,
 	}
 	var headers := ["Content-Type: application/json", "x-goog-api-key: " + current_key]
@@ -251,6 +188,8 @@ func _send_request():
 		_finish_error("Could not send the request (error %d)." % err)
 
 func _on_request_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray):
+	if not waiting:
+		return
 	if result == HTTPRequest.RESULT_TIMEOUT and model_index < MODELS.size() - 1:
 		model_index += 1
 		print("Timeout, switching to ", MODELS[model_index])
@@ -283,18 +222,18 @@ func _on_request_completed(result: int, code: int, _headers: PackedStringArray, 
 	_trim_history()
 	waiting = false
 	input.editable = true
-	var bond_info := _extract_bond(reply)
+	var bond_info := rel.extract_bond(reply)
 	var tag_info := reminders.process_ai_text(bond_info["text"])
 	var parsed := _split_mood(tag_info["text"])
 	if not parsed["moods"].is_empty():
 		sprite.set_mood(parsed["moods"])
-	_apply_chat_bond(bond_info["bond"])
-	var shown := _format_math(parsed["text"])
+	rel.apply_chat_bond(bond_info["bond"])
+	var shown := MathFormat.format(parsed["text"])
 	if tag_info["extra"] != "":
 		shown += "\n\n" + tag_info["extra"]
+	last_answer = shown
 	sprite.talk(clampf(shown.length() * 0.045, 0.8, 6.0))
 	await _show_reply(shown)
-	_flush_queue()
 
 func _finish_error(message: String):
 	# Remove the unanswered user message so the history stays consistent
@@ -303,7 +242,6 @@ func _finish_error(message: String):
 	waiting = false
 	input.editable = true
 	_show_reply(message)
-	_flush_queue()
 
 func _input(event):
 	if not input.has_focus():
@@ -472,8 +410,7 @@ func _on_stats_tick():
 
 func _exit_tree():
 	_stop_cpu_stream()
-	if affinity_dirty:
-		_save_affinity()
+
 # ---------- Saving mode ----------
 
 func _enter_saving_mode():
@@ -559,265 +496,10 @@ func _split_mood(text: String) -> Dictionary:
 		return {"moods": m.get_string(1).to_lower().split("+", false), "text": text.substr(m.get_end())}
 	return {"moods": PackedStringArray(), "text": text}
 
-# Findet $...$, $$...$$, \( ... \) und \[ ... \] und wandelt nur deren Inhalt um
-func _format_math(text: String) -> String:
-	var re := RegEx.create_from_string("(?s)\\$\\$(.+?)\\$\\$|\\$(.+?)\\$|\\\\\\((.+?)\\\\\\)|\\\\\\[(.+?)\\\\\\]")
-	var out := ""
-	var last := 0
-	for m in re.search_all(text):
-		out += text.substr(last, m.get_start() - last)
-		var inner := ""
-		for i in range(1, 5):
-			if m.get_string(i) != "":
-				inner = m.get_string(i)
-				break
-		out += _tex_to_unicode(inner.strip_edges())
-		last = m.get_end()
-	out += text.substr(last)
-	return out
-
-func _tex_to_unicode(s: String) -> String:
-	s = s.replace("\\,", " ").replace("\\;", " ").replace("\\!", "")
-	s = _tex_frac(s)
-	s = _tex_sqrt(s)
-	# Befehle wie \alpha oder \cdot ersetzen, unbekannte (\sin) behalten ihren Namen
-	var cmd := RegEx.create_from_string("\\\\([a-zA-Z]+)")
-	var out := ""
-	var last := 0
-	for m in cmd.search_all(s):
-		out += s.substr(last, m.get_start() - last)
-		var cmd_name := m.get_string(1)
-		out += TEX_SYMBOLS.get(cmd_name, cmd_name)
-		last = m.get_end()
-	out += s.substr(last)
-	s = _tex_script(out, "^", SUP)
-	s = _tex_script(s, "_", SUB)
-	return s.replace("{", "").replace("}", "")
-
-# Liest {...} ab Position i (i zeigt auf "{"). Ergebnis: [Inhalt, Position nach "}"]
-func _tex_group(s: String, i: int) -> Array:
-	var depth := 0
-	var start := i + 1
-	while i < s.length():
-		var c := s[i]
-		if c == "{":
-			depth += 1
-		elif c == "}":
-			depth -= 1
-			if depth == 0:
-				return [s.substr(start, i - start), i + 1]
-		i += 1
-	return [s.substr(start), s.length()]
-
-func _is_simple(t: String) -> bool:
-	return RegEx.create_from_string("^[\\w.,]+$").search(t) != null
-
-func _tex_frac(s: String) -> String:
-	var p := s.find("\\frac")
-	while p != -1:
-		var i := p + 5
-		if i >= s.length() or s[i] != "{":
-			s = s.substr(0, p) + s.substr(p + 5)
-		else:
-			var a := _tex_group(s, i)
-			var j: int = a[1]
-			if j >= s.length() or s[j] != "{":
-				s = s.substr(0, p) + s.substr(j)
-			else:
-				var b := _tex_group(s, j)
-				var num := _tex_to_unicode(a[0])
-				var den := _tex_to_unicode(b[0])
-				var key := num + "/" + den
-				var rep: String
-				if TEX_FRACTIONS.has(key):
-					rep = TEX_FRACTIONS[key]
-				else:
-					rep = (num if _is_simple(num) else "(" + num + ")") + "/" \
-						+ (den if _is_simple(den) else "(" + den + ")")
-				s = s.substr(0, p) + rep + s.substr(b[1])
-		p = s.find("\\frac")
-	return s
-
-func _tex_sqrt(s: String) -> String:
-	var p := s.find("\\sqrt")
-	while p != -1:
-		var i := p + 5
-		if i < s.length() and s[i] == "{":
-			var g := _tex_group(s, i)
-			var inner := _tex_to_unicode(g[0])
-			s = s.substr(0, p) + "√" + (inner if _is_simple(inner) else "(" + inner + ")") + s.substr(g[1])
-		else:
-			s = s.substr(0, p) + "√" + s.substr(i)
-		p = s.find("\\sqrt")
-	return s
-
-# Hoch-/Tiefgestellt: ^2 -> ², _{ij} -> ᵢⱼ. Geht es nicht, bleibt ^(…) bzw. _(…)
-func _tex_script(s: String, marker: String, table: Dictionary) -> String:
-	var p := s.find(marker)
-	while p != -1:
-		var i := p + 1
-		var t := ""
-		var stop := i
-		if i < s.length() and s[i] == "{":
-			var g := _tex_group(s, i)
-			t = g[0]
-			stop = g[1]
-		elif i < s.length():
-			t = s[i]
-			stop = i + 1
-		var mapped := ""
-		var ok := true
-		for ch in t:
-			if table.has(ch):
-				mapped += table[ch]
-			else:
-				ok = false
-				break
-		var rep: String
-		if ok:
-			rep = mapped
-		elif t.length() <= 1:
-			rep = marker + t
-		else:
-			rep = marker + "(" + t + ")"
-		s = s.substr(0, p) + rep + s.substr(stop)
-		p = s.find(marker, p + maxi(rep.length(), 1))
-	return s
-
-# ---------- Beziehung ----------
 
 
-func _update_relation_ui():
-	relation_button.text = "Beziehung: AN" if relationship_on else "Beziehung: AUS"
-	affinity_bar.visible = relationship_on
-	affinity_reset_button.visible = relationship_on
-	affinity_bar.value = affinity
-	affinity_bar.tooltip_text = "%s (%d)" % [_level_name(), int(affinity)]
-	await get_tree().process_frame
-	sprite._update_passthrough()
 
-func _add_affinity(amount: float):
-	if not relationship_on:
-		return
-	affinity = clampf(affinity + amount, 0.0, 100.0)
-	affinity_dirty = true
-	affinity_bar.value = affinity
-	affinity_bar.tooltip_text = "%s (%d)" % [_level_name(), int(affinity)]
-
-func _level_index() -> int:
-	for i in LEVEL_LIMITS.size():
-		if affinity < LEVEL_LIMITS[i]:
-			return i
-	return LEVEL_LIMITS.size()
-
-func _level_name() -> String:
-	return LEVEL_NAMES[_level_index()]
-
-func _relationship_prompt() -> String:
-	if not relationship_on:
-		return ""
-	return (" Beziehung zum Nutzer (%d von 100): %s Erwähne die Zahl nicht."
-		% [int(affinity), LEVEL_PROMPTS[_level_index()]]) \
-		+ _bond_scale_text() \
-		+ " Beispiel: [happy] {bond:+1} Das freut mich!"
-
-func _bond_scale_text() -> String:
-	var pos_a := maxi(1, roundi(BOND_MAX * 0.3))            # Obergrenze "freundlich"
-	var pos_b := maxi(pos_a + 1, roundi(BOND_MAX * 0.7))    # Obergrenze "besonders nett"
-	var neg_a := maxi(1, roundi(-BOND_MIN * 0.4))           # Obergrenze "unhöflich"
-	return (" Schreibe nach dem Stimmungs-Tag zusätzlich {bond:N} mit N von %d bis +%d und bewerte damit die letzte Nachricht des Nutzers:"
-		+ " +1 bis +%d bei freundlichen, interessanten oder lustigen Nachrichten,"
-		+ " +%d bis +%d bei besonders netten, persönlichen oder aufmerksamen,"
-		+ " +%d bis +%d nur bei außergewöhnlich herzlichen oder bedeutsamen Momenten;"
-		+ " -1 bis -%d bei unhöflichen Nachrichten, -%d bis %d bei Beleidigungen oder deutlicher Respektlosigkeit;"
-		+ " 0 bei Neutralem.") % [BOND_MIN, BOND_MAX, pos_a, pos_a + 1, pos_b, pos_b + 1, BOND_MAX, neg_a, neg_a + 1, BOND_MIN]
-
-func _reset_affinity():
-	affinity = randf_range(START_MIN, START_MAX)
-	poke_times.clear()
-	pet_fatigue = 0.0
-	_save_affinity()
-	_update_relation_ui()
-	sprite.set_mood(PackedStringArray(["surprised"]))
-	await _show_reply("...wer bist du nochmal?", AUTO_HIDE_SECONDS)
-
-func _load_affinity():
-	affinity = randf_range(START_MIN, START_MAX)
-	var cfg := ConfigFile.new()
-	if cfg.load(AFFINITY_FILE) == OK:
-		affinity = float(cfg.get_value("relationship", "affinity", affinity))
-		relationship_on = bool(cfg.get_value("relationship", "enabled", true))
-		var last_seen := float(cfg.get_value("relationship", "last_seen", 0.0))
-		if relationship_on and last_seen > 0.0:
-			var hours_away := (Time.get_unix_time_from_system() - last_seen) / 3600.0
-			if hours_away > AWAY_GRACE_HOURS:
-				var loss := minf((hours_away - AWAY_GRACE_HOURS) * AWAY_LOSS_PER_HOUR, AWAY_LOSS_MAX)
-				affinity = maxf(minf(affinity, NEGLECT_FLOOR), affinity - loss)
-	sprite.set_relationship(relationship_on)
-
-func _affinity_tick():
-	var idle_min := (Time.get_ticks_msec() - last_bond_activity) / 60000.0
-	if relationship_on and idle_min > IDLE_BEFORE_LOSS_MIN and affinity > NEGLECT_FLOOR:
-		_add_affinity(-AFFINITY_LOSS_PER_MIN * AFFINITY_TICK / 60.0)
-	_save_affinity()
-
-# Müdigkeit baut sich mit der Zeit ab (wird bei jedem Zugriff nachgerechnet)
-func _fatigue_now() -> float:
-	var now := Time.get_ticks_msec()
-	pet_fatigue = maxf(0.0, pet_fatigue - PET_FATIGUE_RECOVER * (now - pet_fatigue_stamp) / 1000.0)
-	pet_fatigue_stamp = now
-	return pet_fatigue
-
-func _on_pet_started():
-	var lvl := _level_index()
-	if _fatigue_now() < PET_FATIGUE_OK:
-		pet_warned = false
-	sprite.set_mood(PackedStringArray(PET_MOODS[lvl]))
-	var now := Time.get_ticks_msec()
-	if not waiting and now - last_pet_line > 20000:
-		last_pet_line = now
-		var lines: Array = PET_LINES[lvl]
-		await _show_reply(lines.pick_random(), AUTO_HIDE_SECONDS)
-
-func _on_pet_tick(delta: float):
-	last_bond_activity = Time.get_ticks_msec()
-	_fatigue_now()
-	pet_fatigue += delta
-	if pet_fatigue < PET_FATIGUE_OK:
-		_add_affinity(AFFINITY_PER_PET_SECOND * PET_FACTORS[_level_index()] * delta)
-	elif pet_fatigue < PET_FATIGUE_MAX:
-		if not pet_warned:
-			pet_warned = true
-			sprite.set_mood(PackedStringArray(["annoyed", "embarrassed"]))
-			await _show_reply(PET_ENOUGH_LINES.pick_random(), AUTO_HIDE_SECONDS)
-	else:
-		_add_affinity(-PET_OVERLOAD_LOSS)
-		pet_fatigue = PET_FATIGUE_OK
-		sprite.pet_cooldown(PET_COOLDOWN_SECONDS)
-		sprite.set_mood(PackedStringArray(["annoyed"]))
-		await _show_reply(PET_OVERLOAD_LINES.pick_random(), AUTO_HIDE_SECONDS)
-
-func _save_affinity():
-	var cfg := ConfigFile.new()
-	cfg.set_value("relationship", "affinity", affinity)
-	cfg.set_value("relationship", "enabled", relationship_on)
-	cfg.set_value("relationship", "last_seen", Time.get_unix_time_from_system())
-	cfg.save(AFFINITY_FILE)
-	affinity_dirty = false
-
-func _on_poked():
-	if not relationship_on:
-		return
-	var now := Time.get_ticks_msec()
-	poke_times.append(now)
-	while not poke_times.is_empty() and now - int(poke_times[0]) > POKE_WINDOW_MS:
-		poke_times.pop_front()
-	if poke_times.size() >= POKE_LIMIT:
-		_add_affinity(-1.0)
-		sprite.set_mood(PackedStringArray(["annoyed"]))
-		if not waiting and now - last_annoy_line > 10000:
-			last_annoy_line = now
-			await _show_reply("Klick-Spam? Echt jetzt?", AUTO_HIDE_SECONDS)
+#------------------ Sleep-----------------
 
 func _on_fell_asleep():
 	if not waiting:
@@ -832,42 +514,25 @@ func _on_woke_up():
 		return
 	await _show_reply(WAKE_LINES.pick_random(), AUTO_HIDE_SECONDS)
 
+func _refresh_relation_ui():
+	relation_button.text = "Beziehung: AN" if rel.enabled else "Beziehung: AUS"
+	affinity_bar.visible = rel.enabled
+	affinity_reset_button.visible = rel.enabled
+	affinity_bar.value = rel.affinity
+	affinity_bar.tooltip_text = "%s (%d)" % [rel.level_name(), int(rel.affinity)]
 
-func _toggle_relationship():
-	relationship_on = not relationship_on
-	sprite.set_relationship(relationship_on)
-	_save_affinity()
-	_update_relation_ui()
+func _on_relation_toggled():
+	await get_tree().process_frame     # Layout hat sich geändert
+	sprite._update_passthrough()
 
+func _on_rel_say(text: String):
+	if waiting:
+		return
+	await _show_reply(text, AUTO_HIDE_SECONDS)
 
 func _on_input_changed(_text: String):
 	sprite.register_activity(true)
-	last_bond_activity = Time.get_ticks_msec()
-	
-func _chat_budget_now() -> float:
-	var now := Time.get_ticks_msec()
-	chat_budget = minf(CHAT_BUDGET_MAX, chat_budget + CHAT_BUDGET_REGEN * (now - chat_budget_stamp) / 1000.0)
-	chat_budget_stamp = now
-	return chat_budget
-
-# Schneidet {bond:N} aus der Antwort heraus und gibt die Zahl (-3..+3) zurück
-func _extract_bond(text: String) -> Dictionary:
-	var re := RegEx.create_from_string("\\{\\s*bond\\s*:\\s*([+-]?\\d+)\\s*\\}")
-	var m := re.search(text)
-	if m == null:
-		return {"bond": 0, "text": text}
-	return {"bond": clampi(m.get_string(1).to_int(), BOND_MIN, BOND_MAX), "text": re.sub(text, "", true).strip_edges()}
-
-func _apply_chat_bond(n: int):
-	if not relationship_on or n == 0:
-		return
-	var amount := float(n)
-	if amount > 0.0:
-		if _level_index() <= 1:          # Abweisend oder Distanziert: nur die Hälfte
-			amount *= 0.5
-		amount = minf(amount, _chat_budget_now())
-		chat_budget -= amount
-	_add_affinity(amount)
+	rel.touch()
 
 func _on_reminder_fired(text: String):
 	var msg := "⏰ " + (text if text != "" else "Dein Timer ist abgelaufen!")

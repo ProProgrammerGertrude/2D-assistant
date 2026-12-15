@@ -62,11 +62,16 @@ scale = Vector2(4, 4)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="BubbleText" type="Label" parent="CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer" unique_id=45139796]
+[node name="BubbleText" type="RichTextLabel" parent="CanvasLayer/CapriOutputBubble/Bubble/ScrollContainer" unique_id=1422482591]
 custom_minimum_size = Vector2(500, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
-autowrap_mode = 3
+size_flags_horizontal = 3
+focus_mode = 2
+theme_override_font_sizes/normal_font_size = 25
+fit_content = true
+scroll_active = false
+context_menu_enabled = true
+selection_enabled = true
 
 [node name="InputBubble" type="Sprite2D" parent="CanvasLayer" unique_id=143651711]
 position = Vector2(412, 880.99994)
@@ -82,6 +87,7 @@ theme_override_font_sizes/font_size = 45
 theme_override_styles/normal = SubResource("StyleBoxTexture_lquwl")
 placeholder_text = "inputText"
 keep_editing_on_text_submit = true
+context_menu_enabled = false
 
 [node name="ResizeHandle" type="ColorRect" parent="CanvasLayer" unique_id=283426240]
 custom_minimum_size = Vector2(18, 18)
