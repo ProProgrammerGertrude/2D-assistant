@@ -160,14 +160,12 @@ position = Vector2(125.00006, 850)
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("8_jkv2x")
 
-[node name="PreviewImage" type="TextureRect" parent="CanvasLayer/PreviewFrame" unique_id=2084455243]
+[node name="PreviewGrid" type="GridContainer" parent="CanvasLayer/PreviewFrame" unique_id=1547834922]
+custom_minimum_size = Vector2(400, 300)
 offset_left = -295.0
 offset_top = -165.0
 offset_right = 105.0
 offset_bottom = 135.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="CancelButton" type="Button" parent="CanvasLayer/PreviewFrame" unique_id=1263346096]
 offset_left = 60.0

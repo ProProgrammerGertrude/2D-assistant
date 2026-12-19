@@ -7,6 +7,7 @@ signal fell_asleep
 signal woke_up
 signal poked
 signal got_drowsy
+signal undocked
 
 const MOOD_FILES := {
 	"neutral":     ["capri-neutral", "capri-idle-attentive"],
@@ -32,6 +33,9 @@ const MICRO_FILES := {
 	"mouth": ["capri-idle-mouth_round", "capri-idle-mouth_wide"],
 }#capri-idle-mouth_small", 
 
+const DOCK_ANCHOR_LEFT := Vector2(239, 555)
+const POSE_SIZE := Vector2(1254, 1254)
+
 @export var mood_hold_seconds := 30.0
 @export var interval_seconds: float = 3.0
 @export var sprite_folder: String = "res://capri/sprites/v1"
@@ -43,11 +47,18 @@ const MICRO_FILES := {
 @export var head_radius := 220.0         # Streichelbereich um face_point (in Bildpunkten)
 @export var pet_threshold := 200.0       # wie viel Hin- und Herbewegen nötig ist
 @export var pet_decay := 300.0           # wie schnell der Fortschritt zerfällt
-#@export var pat_bob := 25.0              # Wippen der Headpat
 @export var sleep_after_seconds := 240.0 # 0 = nie schlafen
 @export var show_head_debug := false     # zeigt den Streichelbereich als Kreis
 @export var sleep_pose_path := "res://capri/sprites/poses-v2/PNG/capri-sleep.png"
 @export var deep_sleep_factor := 0.5   # Tiefschlaf nach weiteren (Faktor × sleep_after_seconds)
+@export var dock_left_path := "res://capri/sprites/poses-v2/PNG/capri-dock-left.png"
+@export var dock_right_path := "res://capri/sprites/poses-v2/PNG/capri-dock-right.png"
+@export_range(0.2, 0.6) var dock_capri_share := 0.34   # Anteil der Screen-Breite für Capri
+
+var pre_dock_pos := Vector2.ZERO
+var pre_dock_scale := Vector2.ONE
+var docked := false
+var pre_dock_texture: Texture2D
 
 var sleep_pose: Texture2D
 var drowsy := false
@@ -125,6 +136,7 @@ func _ready():
 	_update_passthrough()
 
 func _unhandled_input(event):
+	if docked: return
 	if saving:
 		return
 	if event is InputEventMouseButton:
@@ -200,6 +212,7 @@ func _rebuild_pool():
 		current_pool = mood_textures.get("neutral", [])
 
 func _next_sprite():
+	if docked: return
 	if sleeping and sleep_pose:
 		base_texture = sleep_pose
 		if not busy:
@@ -223,6 +236,7 @@ func _next_sprite():
 	_update_passthrough()
 
 func set_mood(moods: PackedStringArray):
+	if docked: return
 	var valid: Array = []
 	for m in moods:
 		var k := m.strip_edges()
@@ -244,6 +258,7 @@ func set_mood(moods: PackedStringArray):
 # ---------- Mini-Animationen ----------
 
 func _play(frames: Array, step := 0.07):
+	if docked: return
 	if frames.is_empty() or busy or saving:
 		return
 	busy = true
@@ -257,6 +272,7 @@ func _play(frames: Array, step := 0.07):
 	busy = false
 
 func _life_tick():
+	if docked: return
 	life_timer.start(randf_range(2.5, 6.0))
 	if busy or saving or petting or sleeping or current_moods.has("sleepy"):
 		return
@@ -273,6 +289,7 @@ func _life_tick():
 
 # Mund bewegen, solange sie "spricht"
 func talk(duration: float):
+	if docked: return
 	while busy:
 		await get_tree().process_frame
 	var frames: Array = micro_textures.get("mouth", [])
@@ -288,6 +305,42 @@ func talk(duration: float):
 	if not saving:
 		texture = base_texture
 	busy = false
+
+#------------Screenshot auf Display--------------
+
+
+func dock() -> Dictionary:
+	if sleeping or saving or detached:
+		return {}
+	var area_node := get_parent() as Control      # der "Screen"
+	if area_node == null:
+		return {}
+	var area := area_node.get_global_rect()
+	if not docked:
+		pre_dock_texture = texture
+		pre_dock_pos = position
+		pre_dock_scale = scale
+		docked = true
+	var cw := area.size.x * dock_capri_share
+	# 795 = Breite von der Hand bis zum rechten Rand der Pose, 1101 = Höhe der Pose (Pixel im Original)
+	var s := minf(pre_dock_scale.x, minf(cw / 795.0, (area.size.y - 20.0) / 1101.0))
+	scale = Vector2(s, s)
+	texture = load(dock_left_path)
+	var edge_x := area.end.x - cw
+	global_position = Vector2(edge_x + (627.0 - DOCK_ANCHOR_LEFT.x) * s, area.get_center().y)
+	_update_passthrough()
+	return {"side": -1, "hand": Vector2(edge_x, area.get_center().y), "area": area}
+
+func undock() -> void:
+	if not docked:
+		return
+	docked = false
+	if pre_dock_texture != null:
+		texture = pre_dock_texture
+	position = pre_dock_pos
+	scale = pre_dock_scale
+	undocked.emit()
+	_update_passthrough()
 
 # ---------- Streicheln, Schlafen ----------
 
@@ -366,6 +419,7 @@ func _stop_petting():
 	petting_stopped.emit()
 
 func _fall_asleep():
+	if docked: undock()
 	sleeping = true
 	set_mood(PackedStringArray(["sleepy"]))
 	fell_asleep.emit()
